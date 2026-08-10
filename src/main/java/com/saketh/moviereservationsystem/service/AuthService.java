@@ -7,10 +7,12 @@ import com.saketh.moviereservationsystem.entity.Role;
 import com.saketh.moviereservationsystem.entity.User;
 import com.saketh.moviereservationsystem.exception.EmailAlreadyExistsException;
 import com.saketh.moviereservationsystem.exception.InvalidCredentialsException;
+import com.saketh.moviereservationsystem.exception.InvalidTokenException;
 import com.saketh.moviereservationsystem.repository.UserRepository;
 import com.saketh.moviereservationsystem.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 
 @Service
 public class AuthService {
@@ -54,6 +56,17 @@ public class AuthService {
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
+        return new AuthResponse(accessToken, refreshToken);
+    }
+
+    public AuthResponse refresh(String refreshToken) {
+        if(!jwtService.isTokenValid(refreshToken)){
+            throw new InvalidTokenException("Token is invalid or expired");
+        }
+        String email = jwtService.extractEmail(refreshToken);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new InvalidTokenException("User doesn't exist"));
+        String accessToken = jwtService.generateAccessToken(user);
         return new AuthResponse(accessToken, refreshToken);
     }
 }

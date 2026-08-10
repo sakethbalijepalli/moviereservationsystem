@@ -2,6 +2,7 @@ package com.saketh.moviereservationsystem.controller;
 
 import com.saketh.moviereservationsystem.dto.AuthResponse;
 import com.saketh.moviereservationsystem.dto.LoginRequest;
+import com.saketh.moviereservationsystem.dto.RefreshRequest;
 import com.saketh.moviereservationsystem.dto.SignupRequest;
 import com.saketh.moviereservationsystem.service.AuthService;
 import jakarta.validation.Valid;
@@ -30,8 +31,13 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        // TODO: implement
         AuthResponse authResponse = authService.login(request);
         return new ResponseEntity<>(authResponse, HttpStatus.OK);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+        AuthResponse authResponse = authService.refresh(request.getRefreshToken());
+        return new ResponseEntity<>(authResponse,HttpStatus.OK);
     }
 }
