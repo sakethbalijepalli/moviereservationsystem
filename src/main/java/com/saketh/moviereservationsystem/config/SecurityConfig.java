@@ -4,6 +4,7 @@ import com.saketh.moviereservationsystem.security.JwtAuthFilter;
 import com.saketh.moviereservationsystem.security.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -32,11 +33,31 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable);
         http.sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**").permitAll()
-                .anyRequest().authenticated());
-        http.addFilterBefore(new JwtAuthFilter(jwtService),UsernamePasswordAuthenticationFilter.class);
-        return http.build();
 
+                // Genres — browsing open to everyone, creating restricted
+                .requestMatchers(HttpMethod.GET, "/genres").permitAll()
+                .requestMatchers(HttpMethod.POST, "/genres").hasRole("ADMIN")
+
+                // Movies — browsing open to everyone, mutating restricted
+                .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/movies").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/movies/**").hasRole("ADMIN")
+
+                // Screens — treated as internal/operational, ADMIN-only for everything
+                .requestMatchers("/screens/**").hasRole("ADMIN")
+
+                // Showtimes — browsing open to everyone, mutating restricted
+                .requestMatchers(HttpMethod.GET, "/showtimes/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/showtimes").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/showtimes/**").hasRole("ADMIN")
+
+                .anyRequest().authenticated()
+        );
+
+        http.addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
     }
 }
