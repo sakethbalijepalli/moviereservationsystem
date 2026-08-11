@@ -3,6 +3,7 @@ package com.saketh.moviereservationsystem.dto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 @Getter
@@ -15,4 +16,5 @@ public class ShowtimeResponse {
     private String screenName;
     private OffsetDateTime startTime;
     private OffsetDateTime endTime;
+    private BigDecimal price;
 }

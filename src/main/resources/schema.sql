@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS showtimes (
     screen_id BIGINT NOT NULL REFERENCES screens(id) ON DELETE RESTRICT,
     start_time TIMESTAMPTZ NOT NULL,
     end_time TIMESTAMPTZ NOT NULL,
+    price NUMERIC(10, 2) NOT NULL,
     CONSTRAINT chk_showtime_valid_range CHECK (end_time > start_time)
     -- Note: overlap prevention (no two showtimes on the same screen at
     -- conflicting times) is handled at the application layer, not here.

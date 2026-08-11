@@ -45,6 +45,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/movies").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/movies/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/movies/**").hasRole("ADMIN")
 
                 // Screens — treated as internal/operational, ADMIN-only for everything
                 .requestMatchers("/screens/**").hasRole("ADMIN")
@@ -53,6 +54,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/showtimes/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/showtimes").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/showtimes/**").hasRole("ADMIN")
+
+                .requestMatchers("/admin/reports/**").hasRole("ADMIN")
 
                 .anyRequest().authenticated()
         );

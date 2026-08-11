@@ -17,4 +17,5 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
             @Param("startTime") OffsetDateTime startTime,
             @Param("endTime") OffsetDateTime endTime
     );
+    List<Showtime> findByStartTimeBetween(OffsetDateTime start, OffsetDateTime end);
 }

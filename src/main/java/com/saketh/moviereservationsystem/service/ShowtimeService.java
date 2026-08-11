@@ -11,6 +11,9 @@ import com.saketh.moviereservationsystem.repository.ScreenRepository;
 import com.saketh.moviereservationsystem.repository.ShowtimeRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -48,6 +51,7 @@ public class ShowtimeService {
         showtime.setScreen(screen);
         showtime.setStartTime(request.getStartTime());
         showtime.setEndTime(request.getEndTime());
+        showtime.setPrice(request.getPrice());
         Showtime savedShowtime = showtimeRepository.save(showtime);
 
         return toResponse(savedShowtime);
@@ -72,6 +76,14 @@ public class ShowtimeService {
         showtimeRepository.deleteById(id);
     }
 
+    public List<ShowtimeResponse> getShowtimesByDate(LocalDate date) {
+        OffsetDateTime start = date.atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
+        OffsetDateTime end = start.plusDays(1);
+
+        List<Showtime> showtimeList = showtimeRepository.findByStartTimeBetween(start,end);
+        return showtimeList.stream()
+                .map(this::toResponse).toList();
+    }
     private ShowtimeResponse toResponse(Showtime showtime) {
         return new ShowtimeResponse(
                 showtime.getId(),
@@ -80,7 +92,8 @@ public class ShowtimeService {
                 showtime.getScreen().getId(),
                 showtime.getScreen().getName(),
                 showtime.getStartTime(),
-                showtime.getEndTime()
+                showtime.getEndTime(),
+                showtime.getPrice()
         );
     }
 }

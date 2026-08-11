@@ -10,6 +10,7 @@ import com.saketh.moviereservationsystem.exception.MovieNotFoundException;
 import com.saketh.moviereservationsystem.repository.GenreRepository;
 import com.saketh.moviereservationsystem.repository.MovieRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
@@ -62,6 +63,25 @@ public class MovieService {
             throw new MovieNotFoundException("Movie with id does not exist " + id);
         }
         movieRepository.deleteById(id);
+    }
+
+    @Transactional
+    public MovieResponse updateMovie(Long id, MovieRequest request) {
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() -> new MovieNotFoundException("Movie not found for the given id " + id));
+        List<Genre> foundGenres = genreRepository.findAllById(request.getGenreIds());
+
+        if(request.getGenreIds().size() != foundGenres.size()){
+            throw new GenreNotFoundException("Mismatch in genre size");
+        }
+        movie.setTitle(request.getTitle());
+        movie.setDescription(request.getDescription());
+        movie.setPosterUrl(request.getPosterUrl());
+        movie.setDurationMinutes(request.getDurationMinutes());
+        movie.setGenres(new HashSet<>(foundGenres));
+
+        Movie savedMovie = movieRepository.save(movie);
+        return toResponse(savedMovie);
     }
 
     private MovieResponse toResponse(Movie movie) {

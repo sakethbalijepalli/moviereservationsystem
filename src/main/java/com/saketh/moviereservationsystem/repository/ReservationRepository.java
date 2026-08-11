@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
@@ -21,4 +23,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("UPDATE Reservation r SET r.status = 'EXPIRED' " +
             "WHERE r.status = 'PENDING' AND r.expiresAt < CURRENT_TIMESTAMP")
     int expireStalePending();
+
+    @Query("SELECT COALESCE(SUM(r.totalAmount), 0) FROM Reservation r WHERE r.status = 'CONFIRMED'")
+    BigDecimal getTotalRevenue();
+
+    @Query("SELECT COALESCE(SUM(r.totalAmount), 0) FROM Reservation r WHERE r.status = 'CONFIRMED' AND r.createdAt BETWEEN :start AND :end")
+    BigDecimal getTotalRevenueBetween(@Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);
 }

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -33,8 +34,15 @@ public class ShowtimeController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ShowtimeResponse>> getAllShowtimes() {
-        return ResponseEntity.ok(showtimeService.getAllShowtimes());
+    public ResponseEntity<List<ShowtimeResponse>> getAllShowtimes(
+            @RequestParam(required = false) LocalDate date) {
+        List<ShowtimeResponse> showtimeList;
+        if (date != null) {
+            showtimeList = showtimeService.getShowtimesByDate(date);
+        } else {
+            showtimeList = showtimeService.getAllShowtimes();
+        }
+        return ResponseEntity.ok(showtimeList);
     }
 
     @DeleteMapping("/{id}")

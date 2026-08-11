@@ -14,4 +14,6 @@ public interface ReservationSeatRepository extends JpaRepository<ReservationSeat
             "AND (rs.reservation.status = 'CONFIRMED' " +
             "OR (rs.reservation.status = 'PENDING' AND rs.reservation.expiresAt > CURRENT_TIMESTAMP))")
     List<Long> findBookedSeatIdsForShowtime(@Param("showtimeId") Long showtimeId);
+
+    List<ReservationSeat> findByReservationId(Long reservationId);
 }
