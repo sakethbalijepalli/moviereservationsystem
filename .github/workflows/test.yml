@@ -1,0 +1,27 @@
+name: Tests
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sakethbalijepalli
+          POSTGRES_DB: movie_reservation_db
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sakethbalijepalli -d movie_reservation_db"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - run: createdb -h localhost -U sakethbalijepalli movie_reservation_test
+      - run: sh mvnw -B test
