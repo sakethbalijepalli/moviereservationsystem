@@ -4,7 +4,7 @@ A backend service for browsing movies, scheduling showtimes, and reserving seats
 
 > Based on the [Movie Reservation System](https://roadmap.sh/projects/movie-reservation-system) project brief from [roadmap.sh](https://roadmap.sh).
 
-> **Status:** Core backend feature-complete. Every planned endpoint is implemented end-to-end, including the full seat-reservation concurrency flow, JWT auth, and admin reporting. One known gap remains before the app is usable out of the box (see **Known Gaps**), and no automated tests exist yet.
+> **Status:** Core backend feature-complete. Every planned endpoint is implemented end-to-end, including the full seat-reservation concurrency flow, JWT auth, and admin reporting. One known gap remains before the app is usable out of the box (see **Known Gaps**). Automated tests cover seat reservation only.
 
 ---
 
@@ -79,7 +79,7 @@ Key modeling decisions:
 ## Known Gaps
 
 - **No path to create the first admin user.** Signup always assigns `REGULAR`, and promoting a user to `ADMIN` itself requires an existing admin — so every admin-only endpoint is currently unreachable from a fresh database. The spec anticipated this ("create the initial admin using seed data"), but that seed mechanism hasn't been built yet. Workaround until then: manually run `UPDATE users SET role = 'ADMIN' WHERE email = '...';` after your first signup.
-- **No automated tests** — nothing in this project has a `@Test` yet.
+- **Automated tests cover seat reservation only.** `SeatReservationTest` needs PostgreSQL and a database called `movie_reservation_test` (`createdb movie_reservation_test`), or set `TEST_DATABASE_URL`.
 
 ## Deferred / Future Enhancements
 
@@ -159,7 +159,7 @@ Key modeling decisions:
 - [x] Admin user promotion
 - [x] Admin reporting — revenue, capacity
 - [x] Initial admin bootstrap / seed data
-- [ ] Automated tests
+- [ ] Automated tests (seat reservation done)
 
 ## Author
 

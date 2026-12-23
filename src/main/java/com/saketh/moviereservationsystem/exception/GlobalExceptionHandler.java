@@ -1,6 +1,7 @@
 package com.saketh.moviereservationsystem.exception;
 
 import com.saketh.moviereservationsystem.dto.ErrorResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -94,6 +95,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SeatNotAvailableException.class)
     public ResponseEntity<ErrorResponse> handleSeatNotAvailable(SeatNotAvailableException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), OffsetDateTime.now(), null));
+    }
+
+    /** Last line of defence: the database refused a row that breaks a constraint. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(HttpStatus.CONFLICT.value(), "The request conflicts with existing data.", OffsetDateTime.now(), null));
     }
 
     @ExceptionHandler(ReservationNotFoundException.class)

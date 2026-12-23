@@ -71,6 +71,9 @@ public class ReservationService {
             throw new SeatNotAvailableException("One or more requested seats have been sold out");
         }
 
+        // Still holding the seat locks, so nobody else can be releasing or taking these seats.
+        reservationRepository.expireLapsedHolds(showtime.getId(), resolvedSeatIds);
+
         List<Long> bookedSeatIdsForShowtime = reservationSeatRepository.findBookedSeatIdsForShowtime(showtime.getId());
         boolean hasAlreadyBookedSeats = bookedSeatIdsForShowtime.stream()
                 .anyMatch(resolvedSeatIds::contains);
@@ -78,6 +81,8 @@ public class ReservationService {
         if (hasAlreadyBookedSeats) {
             throw new SeatNotAvailableException("One or more selected seats are already booked.");
         }
+
+        reservationSeatRepository.deleteReleasedSeats(showtime.getId(), resolvedSeatIds);
 
         Reservation newReservation = new Reservation();
         newReservation.setUser(currentUser);
