@@ -56,7 +56,8 @@ class SeatReservationTest {
     void fortyBuyersOneTicket() throws Exception {
         CountDownLatch go = new CountDownLatch(1);
         List<Future<Boolean>> results = new ArrayList<>();
-        try (ExecutorService pool = Executors.newFixedThreadPool(40)) {
+        ExecutorService pool = Executors.newFixedThreadPool(40);
+        try {
             for (int i = 0; i < 40; i++) {
                 results.add(pool.submit(() -> {
                     go.await();
@@ -72,6 +73,8 @@ class SeatReservationTest {
             int sold = 0;
             for (Future<Boolean> result : results) if (result.get()) sold++;
             assertEquals(1, sold);
+        } finally {
+            pool.shutdownNow();
         }
         assertEquals(1, seatRows());
     }
