@@ -5,15 +5,19 @@ import com.saketh.moviereservationsystem.security.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtService jwtService;
@@ -28,39 +32,21 @@ public class SecurityConfig {
     }
 
     @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-        http.csrf(AbstractHttpConfigurer::disable);
-        http.sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
-
-                // Genres — browsing open to everyone, creating restricted
-                .requestMatchers(HttpMethod.GET, "/genres").permitAll()
-                .requestMatchers(HttpMethod.POST, "/genres").hasRole("ADMIN")
-
-                // Movies — browsing open to everyone, mutating restricted
-                .requestMatchers(HttpMethod.GET, "/movies/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/movies").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/movies/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/movies/**").hasRole("ADMIN")
-
-                // Screens — treated as internal/operational, ADMIN-only for everything
-                .requestMatchers("/screens/**").hasRole("ADMIN")
-
-                // Showtimes — browsing open to everyone, mutating restricted
-                .requestMatchers(HttpMethod.GET, "/showtimes/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/showtimes").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/showtimes/**").hasRole("ADMIN")
-
-                .requestMatchers("/admin/reports/**").hasRole("ADMIN")
-
-                .anyRequest().authenticated()
-        );
-
-        http.addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+        JwtAuthFilter jwtAuthFilter = new JwtAuthFilter(jwtService);
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/health", "/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/movies/**", "/showtimes/**").permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }
