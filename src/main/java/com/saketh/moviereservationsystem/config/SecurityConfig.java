@@ -33,6 +33,7 @@ public class SecurityConfig {
    .requestMatchers(HttpMethod.GET,"/users","/users/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
    .requestMatchers(HttpMethod.PUT,"/users/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
    .requestMatchers(HttpMethod.DELETE,"/users/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers(HttpMethod.GET,"/reservations/available-seats/**").permitAll()
    .requestMatchers("/reservations","/reservations/**").authenticated()
    .anyRequest().authenticated())
   .addFilterBefore(new JwtAuthFilter(jwtService),UsernamePasswordAuthenticationFilter.class);
