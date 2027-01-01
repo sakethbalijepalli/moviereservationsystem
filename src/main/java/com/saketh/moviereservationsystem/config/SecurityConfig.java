@@ -1,5 +1,4 @@
 package com.saketh.moviereservationsystem.config;
-
 import com.saketh.moviereservationsystem.security.JwtAuthFilter;
 import com.saketh.moviereservationsystem.security.JwtService;
 import org.springframework.context.annotation.Bean;
@@ -15,33 +14,27 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
-    private final JwtService jwtService;
-    public SecurityConfig(JwtService jwtService) { this.jwtService = jwtService; }
-    @Bean public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception { return config.getAuthenticationManager(); }
-    @Bean public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        JwtAuthFilter jwtAuthFilter = new JwtAuthFilter(jwtService);
-        http.csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/health", "/auth/**", "/error").permitAll()
-                .requestMatchers(HttpMethod.GET, "/movies", "/movies/**", "/genres", "/genres/**", "/showtimes", "/showtimes/**", "/seats", "/seats/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/movies", "/genres", "/showtimes", "/seats").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/movies/**", "/genres/**", "/showtimes/**", "/seats/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/movies/**", "/genres/**", "/showtimes/**", "/seats/**").hasAuthority("ADMIN")
-                .requestMatchers("/users/me", "/users/me/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/users", "/users/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/users/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/users/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/reservations", "/reservations/**").authenticated()
-                .requestMatchers(HttpMethod.POST, "/reservations").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/reservations/**").authenticated()
-                .anyRequest().authenticated())
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-        return http.build();
-    }
+ private final JwtService jwtService;
+ public SecurityConfig(JwtService jwtService){this.jwtService=jwtService;}
+ @Bean public PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
+ @Bean public AuthenticationManager authenticationManager(AuthenticationConfiguration c)throws Exception{return c.getAuthenticationManager();}
+ @Bean public SecurityFilterChain securityFilterChain(HttpSecurity http)throws Exception{
+  http.csrf(AbstractHttpConfigurer::disable).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+  .authorizeHttpRequests(auth->auth
+   .requestMatchers("/","/health","/auth/**","/error").permitAll()
+   .requestMatchers(HttpMethod.GET,"/movies","/movies/**","/genres","/genres/**","/showtimes","/showtimes/**","/seats","/seats/**","/screens","/screens/**").permitAll()
+   .requestMatchers(HttpMethod.POST,"/movies","/genres","/showtimes","/seats","/screens").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers(HttpMethod.PUT,"/movies/**","/genres/**","/showtimes/**","/seats/**","/screens/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers(HttpMethod.DELETE,"/movies/**","/genres/**","/showtimes/**","/seats/**","/screens/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers("/users/me","/users/me/**").authenticated()
+   .requestMatchers(HttpMethod.GET,"/users","/users/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers(HttpMethod.PUT,"/users/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers(HttpMethod.DELETE,"/users/**").hasAnyAuthority("ADMIN","ROLE_ADMIN")
+   .requestMatchers("/reservations","/reservations/**").authenticated()
+   .anyRequest().authenticated())
+  .addFilterBefore(new JwtAuthFilter(jwtService),UsernamePasswordAuthenticationFilter.class);
+  return http.build();}
 }
