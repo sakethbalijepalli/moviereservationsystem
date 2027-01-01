@@ -1,8 +1,10 @@
 package com.saketh.moviereservationsystem.bootstrap;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 @Component
+@ConditionalOnProperty(name = "demo.seed.enabled", havingValue = "true", matchIfMissing = true)
 public class DemoDataSeeder implements CommandLineRunner {
  private final JdbcTemplate jdbc;
  public DemoDataSeeder(JdbcTemplate jdbc){this.jdbc=jdbc;}

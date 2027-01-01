@@ -25,7 +25,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Runs against a real PostgreSQL, because row locks and constraints are what is being tested. */
 @SpringBootTest(properties = {
         "spring.datasource.url=${TEST_DATABASE_URL:jdbc:postgresql://localhost:5432/movie_reservation_test}",
-        "spring.jpa.show-sql=false"
+        "spring.jpa.show-sql=false",
+        "demo.seed.enabled=false"
 })
 class SeatReservationTest {
 
